@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Persebaran Titik Desa di Flores Timur</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #eef3f7;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(120deg, #102a43, #164e63);
+    color: white;
+    padding: 25px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 4px 15px #0002;
+}
+
+.header-title h1 {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+.header-title p {
+    color: #cbd5e1;
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+.header-tag {
+    background: #ffffff20;
+    border: 1px solid #ffffff40;
+    padding: 10px 17px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.dashboard {
+    display: flex;
+    min-height: calc(100vh - 100px);
+}
+
+.sidebar {
+    width: 320px;
+    background: white;
+    padding: 25px;
+    box-shadow: 3px 0 15px #0000000c;
+    z-index: 500;
+}
+
+.section-title {
+    font-size: 14px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.info-card {
+    background: linear-gradient(135deg, #e0f2fe, #f0fdfa);
+    border-radius: 15px;
+    padding: 19px;
+    margin-bottom: 25px;
+    border: 1px solid #dbeafe;
+}
+
+.info-card h2 {
+    color: #0f3b55;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.info-card p {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.stat-card {
+    background: #102a43;
+    color: white;
+    border-radius: 15px;
+    padding: 19px;
+    margin-bottom: 25px;
+}
+
+.stat-card small {
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.stat-card span {
+    font-size: 12px;
+    color: #a5f3fc;
+}
+
+.layer-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.legend-dot {
+    width: 13px;
+    height: 13px;
+    background: #0ea5e9;
+    border: 2px solid white;
+    outline: 1px solid #0ea5e9;
+    border-radius: 50%;
+}
+
+.button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #0f766e;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 10px;
+    transition: .2s;
+}
+
+.button:hover {
+    background: #115e59;
+    transform: translateY(-2px);
+}
+
+.button.secondary {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.button.secondary:hover {
+    background: #cbd5e1;
+}
+
+.map-container {
+    flex: 1;
+    padding: 22px;
+    min-width: 0;
+}
+
+.map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.map-heading h2 {
+    font-size: 17px;
+    color: #102a43;
+}
+
+.map-heading span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.map-box {
+    height: calc(100vh - 185px);
+    min-height: 520px;
+    border-radius: 17px;
+    overflow: hidden;
+    border: 4px solid white;
+    box-shadow: 0 8px 25px #00000012;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+footer {
+    background: #102a43;
+    color: #cbd5e1;
+    padding: 15px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 12px;
+}
+
+@media(max-width: 800px) {
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .map-box {
+        height: 65vh;
+        min-height: 400px;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    .header-title h1 {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-title">
+        <h1><i class="fa-solid fa-map-location-dot"></i>
+        Persebaran Titik Desa di Flores Timur</h1>
+        <p>WebGIS | Sistem Informasi Geografis Kabupaten Flores Timur</p>
+    </div>
+
+    <div class="header-tag">
+        <i class="fa-solid fa-globe"></i>
+        GEOSPATIAL DASHBOARD
+    </div>
+</header>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="section-title">Informasi Wilayah</div>
+
+        <div class="info-card">
+            <h2><i class="fa-solid fa-location-dot"></i>
+            Flores Timur</h2>
+
+            <p>
+                Visualisasi persebaran titik pusat desa
+                menggunakan metode centroid berdasarkan
+                data batas administrasi desa.
+            </p>
+        </div>
+
+        <div class="stat-card">
+            <small>DATA GEOSPASIAL</small>
+            <h2>265</h2>
+            <span><i class="fa-solid fa-circle-check"></i>
+            Jumlah fitur awal batas desa</span>
+        </div>
+
+        <div class="section-title">Informasi Layer</div>
+
+        <div class="layer-card">
+            <div class="legend-dot"></div>
+            Persebaran Titik Centroid Desa
+        </div>
+
+        <div class="section-title">Kontrol Peta</div>
+
+        <button class="button" onclick="focusMap()">
+            <i class="fa-solid fa-crosshairs"></i>
+            Fokus Wilayah
+        </button>
+
+        <button class="button secondary" onclick="map.zoomIn()">
+            <i class="fa-solid fa-magnifying-glass-plus"></i>
+            Perbesar Peta
+        </button>
+
+        <button class="button secondary" onclick="map.zoomOut()">
+            <i class="fa-solid fa-magnifying-glass-minus"></i>
+            Perkecil Peta
+        </button>
+
+        <button class="button secondary" onclick="toggleLayer()">
+            <i class="fa-solid fa-eye"></i>
+            Tampilkan / Sembunyikan Titik
+        </button>
+
+    </aside>
+
+    <main class="map-container">
+
+        <div class="map-heading">
+            <h2><i class="fa-solid fa-map"></i>
+            Peta Persebaran Desa</h2>
+
+            <span>Data bersumber dari GeoServer</span>
+        </div>
+
+        <div class="map-box">
+            <div id="map"></div>
+        </div>
+
+    </main>
+
+</div>
+
+<footer>
+    WEBGIS FLORES TIMUR | Leaflet JS & GeoServer
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ==================================
+// 1. INISIALISASI PETA
+// ==================================
+
+const map = L.map('map').setView([-8.35, 123.0], 10);
+
+
+// ==================================
+// 2. BASEMAP OPENSTREETMAP
+// ==================================
+
+const osm = L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution: '&copy; OpenStreetMap Contributors'
+    }
+).addTo(map);
+
+
+// ==================================
+// 3. KONEKSI KE GEOSERVER
+// ==================================
+
+const geoserverURL =
+'http://localhost:8080/geoserver/wms';
+
+
+// ==================================
+// 4. PEMANGGILAN LAYER CENTROID
+// ==================================
+
+const centroidLayer = L.tileLayer.wms(
+    geoserverURL,
+    {
+        layers: 'pgweb11:centroid_desa_flores_timur',
+        format: 'image/png',
+        transparent: true,
+        version: '1.1.0',
+        styles: ''
+    }
+).addTo(map);
+
+
+// ==================================
+// 5. KONTROL LAYER
+// ==================================
+
+L.control.layers(
+    {
+        'OpenStreetMap': osm
+    },
+    {
+        'Titik Centroid Desa': centroidLayer
+    },
+    {
+        collapsed: false
+    }
+).addTo(map);
+
+
+// ==================================
+// 6. LEGENDA
+// ==================================
+
+const legend = L.control({position: 'bottomright'});
+
+legend.onAdd = function() {
+    const div = L.DomUtil.create('div', 'info legend');
+
+    div.style.background = 'white';
+    div.style.padding = '12px';
+    div.style.borderRadius = '10px';
+    div.style.boxShadow = '0 2px 8px #0003';
+    div.style.fontSize = '12px';
+
+    div.innerHTML =
+    '<strong>Legenda</strong><br><br>' +
+    '<span style="color:#0ea5e9;font-size:19px;">●</span> Titik Centroid Desa';
+
+    return div;
+};
+
+legend.addTo(map);
+
+
+// ==================================
+// 7. FOKUS WILAYAH
+// ==================================
+
+function focusMap() {
+    map.setView([-8.35, 123.0], 10);
+}
+
+
+// ==================================
+// 8. TOGGLE LAYER
+// ==================================
+
+let layerVisible = true;
+
+function toggleLayer() {
+    if (layerVisible) {
+        map.removeLayer(centroidLayer);
+    } else {
+        map.addLayer(centroidLayer);
+    }
+
+    layerVisible = !layerVisible;
+}
+
+
+// ==================================
+// 9. KLIK PETA UNTUK GETFEATUREINFO
+// ==================================
+
+map.on('click', function(e) {
+
+    if (!map.hasLayer(centroidLayer)) return;
+
+    const point = map.latLngToContainerPoint(e.latlng, map.getZoom());
+    const size = map.getSize();
+
+    const params = {
+        request: 'GetFeatureInfo',
+        service: 'WMS',
+        version: '1.1.0',
+        layers: 'pgweb11:centroid_desa_flores_timur',
+        query_layers: 'pgweb11:centroid_desa_flores_timur',
+        info_format: 'application/json',
+        feature_count: 5,
+        srs: 'EPSG:4326',
+        bbox: map.getBounds().toBBoxString(),
+        width: size.x,
+        height: size.y,
+        x: Math.round(point.x),
+        y: Math.round(point.y)
+    };
+
+    const url = geoserverURL + '?' +
+        new URLSearchParams(params).toString();
+
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Gagal mengambil informasi fitur');
+            }
+            return response.json();
+        })
+        .then(data => {
+
+            if (data.features && data.features.length > 0) {
+
+                const properties = data.features[0].properties;
+
+                let content = '<strong>Informasi Desa</strong><br><br>';
+
+                for (const key in properties) {
+                    content += '<b>' + key + ':</b> ' +
+                    String(properties[key] ?? '-') + '<br>';
+                }
+
+                L.popup()
+                    .setLatLng(e.latlng)
+                    .setContent(content)
+                    .openOn(map);
+
+            } else {
+                L.popup()
+                    .setLatLng(e.latlng)
+                    .setContent('Tidak ada titik desa pada lokasi ini.')
+                    .openOn(map);
+            }
+
+        })
+        .catch(error => {
+            console.error(error);
+            L.popup()
+                .setLatLng(e.latlng)
+                .setContent('Informasi fitur tidak dapat dimuat. Periksa layanan GeoServer.')
+                .openOn(map);
+        });
+
+});
+
+</script>
+
+</body>
+</html>
